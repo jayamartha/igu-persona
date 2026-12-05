@@ -61,6 +61,19 @@
         'admin' => ['Administrator', 'Atur pengguna, peran, impor data, dan pengaturan sistem.'],
         'personel' => ['Karyawan (ponsel)', 'Absen GPS, ajukan cuti/lembur, dan lihat slip gaji.'],
     ];
+    $accountInfo = [
+        'hod.gudang' => ['Kepala gudang', 'Pantau tim gudang & distribusi, setujui cuti/lembur, dan verifikasi hari kerja pekerja harian.'],
+        'harian' => ['Pekerja harian (ponsel)', 'Absen harian, lihat riwayat hari kerja, dan upah yang sudah dibayar.'],
+    ];
+    $infoFor = function ($u) use ($roleInfo, $accountInfo) {
+        foreach ($accountInfo as $prefix => $info) {
+            if (str_starts_with($u->email, $prefix.'.')) {
+                return $info;
+            }
+        }
+
+        return $roleInfo[$u->role] ?? [$u->role, ''];
+    };
     $totalPeople = collect($pts)->sum(fn ($p) => array_sum($p[3]));
     $nonPermanent = collect($pts)->sum(fn ($p) => $p[3]['PKWT'] + $p[3]['Harian'] + $p[3]['Magang']);
     $maxEnd = max(array_map(fn ($i) => $ending[0][$i] + $ending[1][$i] + $ending[2][$i], range(0, 5)));
@@ -399,13 +412,16 @@
                     @foreach($demo->groupBy(fn ($u) => $u->employer?->name ?? 'Tingkat grup · melihat semua PT') as $grp => $accs)
                         <div class="text-xs font-semibold uppercase tracking-wider text-accent-400 {{ $loop->first ? '' : 'mt-6' }} mb-2">{{ $grp }}</div>
                         <div class="grid sm:grid-cols-2 gap-3">
-                            @foreach($accs as $d) @php([$label, $desc] = $roleInfo[$d->role] ?? [$d->role, ''])
+                            @foreach($accs as $d) @php([$label, $desc] = $infoFor($d))
                                 <form method="post" action="{{ route('login') }}" class="rounded-xl bg-white text-slate-800 p-4 flex flex-col">@csrf
                                     <input type="hidden" name="email" value="{{ $d->email }}"><input type="hidden" name="password" value="password">
                                     <div class="font-serif text-lg font-bold text-brand-900">{{ $label }}</div>
                                     <p class="mt-0.5 text-xs text-slate-600 flex-1">{{ $desc }}</p>
-                                    <div class="mt-2 flex items-center justify-between gap-2">
-                                        <code class="text-[11px] text-slate-500 truncate">{{ $d->email }}</code>
+                                    <div class="mt-2 flex items-end justify-between gap-2">
+                                        <dl class="text-[11px] leading-snug text-slate-500 min-w-0">
+                                            <div class="truncate"><dt class="inline">Login:</dt> <dd class="inline"><code class="text-slate-700">{{ $d->email }}</code></dd></div>
+                                            <div><dt class="inline">Sandi:</dt> <dd class="inline"><code class="text-slate-700">password</code></dd></div>
+                                        </dl>
                                         <button class="btn-primary btn-sm shrink-0">Masuk →</button>
                                     </div>
                                 </form>
@@ -418,6 +434,31 @@
                 @endif
             </div>
         </div>
+        @if($demo->count())
+            <div id="daftar-akun" class="mt-14 scroll-mt-16">
+                <h3 class="font-serif text-2xl font-bold text-white">Daftar login per kelompok pengguna</h3>
+                <p class="mt-1 text-sm text-slate-300">Setiap akun hanya melihat data sesuai perannya. Akun tingkat grup melihat semua PT, akun PT hanya melihat PT-nya sendiri.</p>
+                <div class="mt-5 overflow-x-auto rounded-xl bg-white">
+                    <table class="w-full text-sm text-left text-slate-700">
+                        <thead class="bg-slate-100 text-xs uppercase tracking-wider text-slate-500">
+                            <tr><th class="px-4 py-3">Kelompok pengguna</th><th class="px-4 py-3">Cakupan data</th><th class="px-4 py-3">Login</th><th class="px-4 py-3">Sandi</th><th class="px-4 py-3">Yang bisa dicoba</th></tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @foreach($demo as $d) @php([$label, $desc] = $infoFor($d))
+                                <tr class="align-top">
+                                    <td class="px-4 py-2.5 font-semibold text-brand-900 whitespace-nowrap">{{ $label }}</td>
+                                    <td class="px-4 py-2.5 whitespace-nowrap">{{ $d->employer?->short_name ?? $d->employer?->name ?? 'Semua PT (grup)' }}</td>
+                                    <td class="px-4 py-2.5"><code class="text-xs">{{ $d->email }}</code></td>
+                                    <td class="px-4 py-2.5"><code class="text-xs">password</code></td>
+                                    <td class="px-4 py-2.5 text-xs text-slate-600 min-w-[16rem]">{{ $desc }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                <p class="mt-3 text-xs text-slate-400">Semua nama orang dan perusahaan adalah data contoh fiktif. Tanggal "hari ini" pada demo: 25 November 2026.</p>
+            </div>
+        @endif
     </div>
 </section>
 
