@@ -15,6 +15,8 @@ Powered by rucisoft.id
 
 ## 2. Instalasi cepat
 
+> Untuk server Linux/cPanel, cukup satu perintah: `bash scripts/pasang.sh --mode=demo` atau `--mode=produksi`. Rinciannya di [PEMASANGAN.md](PEMASANGAN.md).
+
 ```bash
 unzip persona.zip && cd persona
 composer install
