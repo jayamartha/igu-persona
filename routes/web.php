@@ -12,6 +12,7 @@ Route::get('/', [C\AuthController::class, 'landing'])->name('beranda');
 Route::middleware('auth')->group(function () {
     Route::post('/pt', [C\OrganizationController::class, 'switchPt'])->name('pt.pilih');
     Route::get('/panduan', [C\GuideController::class, 'index'])->name('panduan');
+    Route::get('/peran', [C\GuideController::class, 'roles'])->name('peran');
     Route::get('/panduan/gambar/{name}', [C\GuideController::class, 'image'])->where('name', '[a-z0-9-]+')->name('panduan.gambar');
     Route::get('/personel/{person}/foto', [C\PhotoController::class, 'show'])->name('personel.foto');
     Route::post('/personel/{person}/foto', [C\PhotoController::class, 'store'])->name('personel.foto.simpan');

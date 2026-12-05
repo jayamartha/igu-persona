@@ -22,6 +22,7 @@
             <div class="flex items-center gap-2"><span class="grid place-items-center w-8 h-8 rounded-lg bg-accent-500 font-bold text-brand-900 text-sm">P</span><span class="font-semibold tracking-wide">PERSONA</span></div>
             <div class="flex items-center gap-2">
                 @if($u->role !== 'personel')<a href="{{ route('beranda') }}" class="text-xs bg-white/15 rounded-full px-3 py-1">Ke dasbor</a>@endif
+                <a href="{{ route('peran') }}" class="text-xs bg-white/15 rounded-full px-3 py-1">Tugas saya</a>
                 <button type="button" data-help-open class="grid place-items-center w-7 h-7 rounded-full bg-white/15 text-sm font-bold" title="Bantuan">?</button>
                 <form method="post" action="{{ route('logout') }}">@csrf<button class="text-xs bg-white/15 rounded-full px-3 py-1">Keluar</button></form>
             </div>

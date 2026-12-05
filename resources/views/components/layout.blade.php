@@ -3,6 +3,7 @@
     $nav = [
         ['Beranda', 'home', 'beranda', null],
         ['Panduan', 'book', 'panduan', null],
+        ['Peran & Tugas', 'users', 'peran', null],
         ['Karyawan', null],
         ['Personel', 'users', 'personel.index', 'personel.lihat'],
         ['Organisasi', 'building', 'organisasi', 'personel.lihat'],

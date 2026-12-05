@@ -42,6 +42,17 @@ class GuideController extends Controller
         ]);
     }
 
+    /** Menu Peran & Tugas: tugas pokok, fungsi, dan panduan penggunaan per kelompok pengguna. */
+    public function roles(Request $r)
+    {
+        $roles = config('persona_roles');
+        $mine = $r->user()->role;
+        $active = array_key_exists($r->query('peran'), $roles) ? $r->query('peran') : (array_key_exists($mine, $roles) ? $mine : array_key_first($roles));
+        $demo = AuthController::demoAccounts()->groupBy('role');
+
+        return view('guide.roles', compact('roles', 'mine', 'active', 'demo'));
+    }
+
     /** Gambar panduan disajikan lewat rute yang mewajibkan login (berisi data contoh & nama personel). */
     public function image(string $name)
     {
